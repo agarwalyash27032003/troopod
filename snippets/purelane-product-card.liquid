@@ -1,0 +1,159 @@
+{%- comment -%}
+  Purelane product card — commerce fields from Shopify only.
+  Badge: metafield custom.badge → product tags (best seller / top rated / new)
+  Rating: reviews.rating + reviews.rating_count (Product Reviews app)
+           → custom.rating + custom.rating_count
+  Image: featured media → custom.bottle_preset sprite → “No image”
+{%- endcomment -%}
+{%- liquid
+  assign card_product = product
+  assign delay = delay_class | default: ''
+  assign badge_override = badge | default: ''
+
+  assign variant = false
+  assign sold_out = false
+  if card_product != blank
+    assign variant = card_product.selected_or_first_available_variant
+    if card_product.available == false
+      assign sold_out = true
+    endif
+  endif
+
+  assign price = blank
+  assign compare = blank
+  assign pct_off = blank
+  if card_product != blank
+    assign price = card_product.price_min
+    assign compare = card_product.compare_at_price_min
+    if compare == blank or compare == 0
+      assign compare = variant.compare_at_price | default: card_product.compare_at_price
+    endif
+    if compare != blank and compare > price and price > 0
+      assign pct_off = compare | minus: price | times: 100.0 | divided_by: compare | round
+    endif
+  endif
+
+  assign badge_label = badge_override
+  if badge_label == blank and card_product != blank
+    if card_product.metafields.custom.badge != blank
+      assign badge_label = card_product.metafields.custom.badge.value | default: card_product.metafields.custom.badge
+    endif
+  endif
+  if badge_label == blank and card_product != blank
+    for tag in card_product.tags
+      assign tag_l = tag | downcase | strip
+      if tag_l == 'best seller' or tag_l == 'bestseller' or tag_l == 'best-seller'
+        assign badge_label = 'Best seller'
+        break
+      elsif tag_l == 'top rated' or tag_l == 'top-rated'
+        assign badge_label = 'Top rated'
+        break
+      elsif tag_l == 'new' or tag_l == 'new arrival' or tag_l == 'new-arrival'
+        assign badge_label = 'New'
+        break
+      endif
+    endfor
+  endif
+
+  assign rating_line = ''
+  if show_rating and card_product != blank
+    assign r_val = blank
+    assign r_count = blank
+    if card_product.metafields.reviews.rating.value != blank
+      assign r_obj = card_product.metafields.reviews.rating.value
+      assign r_val = r_obj.rating | default: r_obj
+    elsif card_product.metafields.custom.rating != blank
+      assign r_val = card_product.metafields.custom.rating.value | default: card_product.metafields.custom.rating
+    endif
+    if card_product.metafields.reviews.rating_count != blank
+      assign r_count = card_product.metafields.reviews.rating_count.value | default: card_product.metafields.reviews.rating_count
+    elsif card_product.metafields.custom.rating_count != blank
+      assign r_count = card_product.metafields.custom.rating_count.value | default: card_product.metafields.custom.rating_count
+    endif
+    if r_val != blank
+      assign r_disp = r_val | round: 1
+      if r_count != blank and r_count != 0
+        assign rating_line = '<b>★ ' | append: r_disp | append: '</b> · ' | append: r_count | append: ' reviews'
+      else
+        assign rating_line = '<b>★ ' | append: r_disp | append: '</b>'
+      endif
+    endif
+  endif
+
+  assign bottle_preset = ''
+  if card_product != blank and card_product.metafields.custom.bottle_preset != blank
+    assign bottle_preset = card_product.metafields.custom.bottle_preset.value | default: card_product.metafields.custom.bottle_preset | strip
+  endif
+
+  assign img_alt = ''
+  if card_product != blank
+    assign img_alt = card_product.title
+    if card_product.featured_media != blank and card_product.featured_media.alt != blank
+      assign img_alt = card_product.featured_media.alt
+    endif
+  endif
+-%}
+<article class="glass card rv{% if delay != blank %} {{ delay }}{% endif %}{% if sold_out %} is-soldout{% endif %}{% if card_product == blank %} is-empty{% endif %}">
+  <div class="shot">
+    {%- if badge_label != blank -%}
+      <span class="pill">{{ badge_label | escape }}</span>
+    {%- endif -%}
+
+    {%- if card_product != blank and card_product.featured_media != blank -%}
+      {{
+        card_product.featured_media
+        | image_url: width: 600
+        | image_tag:
+          loading: 'lazy',
+          class: 'pl-shot-img',
+          widths: '200,300,400,600',
+          sizes: '(min-width: 990px) 220px, 40vw',
+          alt: img_alt
+      }}
+    {%- elsif bottle_preset != blank -%}
+      <span class="pimg {{ bottle_preset | escape }}" role="img"{% if img_alt != blank %} aria-label="{{ img_alt | escape }}"{% endif %}></span>
+    {%- else -%}
+      <span class="pl-placeholder">{% if card_product != blank %}No image{% else %}Pick a product{% endif %}</span>
+    {%- endif -%}
+  </div>
+
+  <h4>
+    {%- if card_product != blank -%}
+      <a href="{{ card_product.url }}">{{ card_product.title | escape }}</a>
+    {%- else -%}
+      Select a product
+    {%- endif -%}
+  </h4>
+
+  {%- if rating_line != blank -%}
+    <div class="rate">{{ rating_line }}</div>
+  {%- endif -%}
+
+  <div class="pr">
+    {%- if card_product != blank -%}
+      <strong>{{ price | money }}</strong>
+      {%- if compare != blank and compare > price -%}
+        <s>{{ compare | money }}</s>
+      {%- endif -%}
+      {%- if pct_off != blank and pct_off > 0 -%}
+        <em>{{ pct_off }}% off</em>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+  {%- if card_product != blank and sold_out == false and variant -%}
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm"
+      data-pl-atc
+      data-variant-id="{{ variant.id }}"
+      data-label="Add to cart"
+    >
+      Add to cart
+    </button>
+  {%- elsif sold_out -%}
+    <button type="button" class="btn btn-ghost btn-sm" disabled>Sold out</button>
+  {%- else -%}
+    <button type="button" class="btn btn-ghost btn-sm" disabled>Add to cart</button>
+  {%- endif -%}
+</article>

@@ -1,0 +1,434 @@
+<section
+  class="sec"
+  id="combos"
+  data-scene="3"
+  data-pl-section
+  {{ section.shopify_attributes }}
+>
+  <div class="wrap">
+    <div class="panel-head rv">
+      {% if section.settings.kicker != blank %}
+        <span class="kicker">{{ section.settings.kicker | escape }}</span>
+      {% endif %}
+      {% if section.settings.heading != blank %}
+        <h2 class="d2" style="margin-top:12px">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+      {% render 'purelane-rule' %}
+      {% if section.settings.lede != blank %}
+        <p class="lede" style="margin:14px auto 0">{{ section.settings.lede | escape }}</p>
+      {% endif %}
+    </div>
+
+    <div class="comborail rv">
+      {% for block in section.blocks %}
+        {% if block.type == 'combo' %}
+          {% liquid
+            assign combo_product = block.settings.product
+            assign item_1 = block.settings.item_1_product
+            assign item_2 = block.settings.item_2_product
+            assign item_3 = block.settings.item_3_product
+
+            assign btn_class = 'btn btn-ghost'
+            if block.settings.highlight
+              assign btn_class = 'btn btn-primary'
+            endif
+
+            assign item_count = 0
+            if item_1 != blank
+              assign item_count = item_count | plus: 1
+            endif
+            if item_2 != blank
+              assign item_count = item_count | plus: 1
+            endif
+            if item_3 != blank
+              assign item_count = item_count | plus: 1
+            endif
+
+            assign show_1 = false
+            assign show_2 = false
+            assign show_3 = false
+            if item_1 != blank
+              assign show_1 = true
+            endif
+            if item_2 != blank
+              assign show_2 = true
+            endif
+            if item_3 != blank
+              assign show_3 = true
+            endif
+
+            assign combo_title = block.settings.title
+            if combo_title == blank and combo_product != blank
+              assign combo_title = combo_product.title
+            endif
+
+            assign combo_desc = block.settings.description
+            if combo_desc == blank and combo_product != blank and combo_product.description != blank
+              assign combo_desc = combo_product.description | strip_html | truncate: 160
+            endif
+            if combo_desc == blank and item_count > 0
+              assign names = ''
+              if item_1 != blank
+                assign names = item_1.title
+              endif
+              if item_2 != blank
+                if names != blank
+                  assign names = names | append: ', ' | append: item_2.title
+                else
+                  assign names = item_2.title
+                endif
+              endif
+              if item_3 != blank
+                if names != blank
+                  assign names = names | append: ' & ' | append: item_3.title
+                else
+                  assign names = item_3.title
+                endif
+              endif
+              assign combo_desc = 'Includes: ' | append: names | append: '.'
+            endif
+
+            assign count_label = block.settings.product_count_label
+            if count_label == blank and item_count > 0
+              if item_count == 1
+                assign count_label = '1 product'
+              else
+                assign count_label = item_count | append: ' products'
+              endif
+            endif
+            if count_label == blank and combo_product != blank and combo_product.metafields.custom.product_count != blank
+              assign count_label = combo_product.metafields.custom.product_count.value | append: ' products'
+            endif
+
+            assign price_cents = blank
+            assign compare_cents = blank
+            if combo_product != blank
+              assign price_cents = combo_product.price_min
+              assign compare_cents = combo_product.compare_at_price_min
+              if compare_cents == blank or compare_cents == 0
+                assign compare_cents = combo_product.compare_at_price
+              endif
+            endif
+            if compare_cents == blank or compare_cents == 0 or compare_cents <= price_cents
+              assign sum_items = 0
+              assign has_sum = false
+              if item_1 != blank
+                assign sum_items = sum_items | plus: item_1.price_min
+                assign has_sum = true
+              endif
+              if item_2 != blank
+                assign sum_items = sum_items | plus: item_2.price_min
+                assign has_sum = true
+              endif
+              if item_3 != blank
+                assign sum_items = sum_items | plus: item_3.price_min
+                assign has_sum = true
+              endif
+              if has_sum and sum_items > price_cents
+                assign compare_cents = sum_items
+              endif
+            endif
+
+            assign save_cents = 0
+            if price_cents != blank and compare_cents != blank and compare_cents > price_cents
+              assign save_cents = compare_cents | minus: price_cents
+            endif
+
+            assign flag_label = block.settings.flag
+            if flag_label == blank and combo_product != blank and combo_product.metafields.custom.flag != blank
+              assign flag_label = combo_product.metafields.custom.flag.value | default: combo_product.metafields.custom.flag
+            endif
+
+            assign cta_href = '#bundles'
+            if block.settings.cta_link != blank
+              assign cta_href = block.settings.cta_link
+            elsif combo_product != blank
+              assign cta_href = combo_product.url
+            endif
+            assign cta_text = 'Shop bundle'
+            if block.settings.cta_label != blank
+              assign cta_text = block.settings.cta_label
+            endif
+
+            assign cap_1 = blank
+            assign cap_2 = blank
+            assign cap_3 = blank
+            if item_1 != blank
+              if item_1.metafields.descriptors.subtitle != blank
+                assign cap_1 = item_1.metafields.descriptors.subtitle.value | default: item_1.metafields.descriptors.subtitle
+              elsif item_1.metafields.custom.short_benefit != blank
+                assign cap_1 = item_1.metafields.custom.short_benefit.value | default: item_1.metafields.custom.short_benefit
+              else
+                assign cap_1 = item_1.title
+              endif
+            endif
+            if item_2 != blank
+              if item_2.metafields.descriptors.subtitle != blank
+                assign cap_2 = item_2.metafields.descriptors.subtitle.value | default: item_2.metafields.descriptors.subtitle
+              elsif item_2.metafields.custom.short_benefit != blank
+                assign cap_2 = item_2.metafields.custom.short_benefit.value | default: item_2.metafields.custom.short_benefit
+              else
+                assign cap_2 = item_2.title
+              endif
+            endif
+            if item_3 != blank
+              if item_3.metafields.descriptors.subtitle != blank
+                assign cap_3 = item_3.metafields.descriptors.subtitle.value | default: item_3.metafields.descriptors.subtitle
+              elsif item_3.metafields.custom.short_benefit != blank
+                assign cap_3 = item_3.metafields.custom.short_benefit.value | default: item_3.metafields.custom.short_benefit
+              else
+                assign cap_3 = item_3.title
+              endif
+            endif
+          %}
+          <article class="glass combo{% if block.settings.highlight %} hero-combo{% endif %}" {{ block.shopify_attributes }}>
+            <div class="tray">
+              {% if save_cents > 0 %}
+                <span class="save">You save {{ save_cents | money }}</span>
+              {% endif %}
+              {% if flag_label != blank %}
+                <span class="flag">{{ flag_label | escape }}</span>
+              {% endif %}
+              <div class="stack">
+                {% if show_1 %}
+                  <span class="it">
+                    {% if item_1.featured_media != blank %}
+                      {{ item_1.featured_media | image_url: width: 240 | image_tag: loading: 'lazy', class: 'pimg', widths: '120,180,240', sizes: '72px', alt: item_1.title }}
+                    {% elsif item_1.metafields.custom.bottle_preset != blank %}
+                      <span class="pimg {{ item_1.metafields.custom.bottle_preset.value | default: item_1.metafields.custom.bottle_preset | escape }}" role="img" aria-label="{{ item_1.title | escape }}"></span>
+                    {% else %}
+                      <span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg></span>
+                    {% endif %}
+                    {% if cap_1 != blank %}
+                      <span>{{ cap_1 | escape }}</span>
+                    {% endif %}
+                  </span>
+                {% endif %}
+
+                {% if show_1 and show_2 %}
+                  <span class="plus" aria-hidden="true">+</span>
+                {% endif %}
+
+                {% if show_2 %}
+                  <span class="it">
+                    {% if item_2.featured_media != blank %}
+                      {{ item_2.featured_media | image_url: width: 240 | image_tag: loading: 'lazy', class: 'pimg', widths: '120,180,240', sizes: '72px', alt: item_2.title }}
+                    {% elsif item_2.metafields.custom.bottle_preset != blank %}
+                      <span class="pimg {{ item_2.metafields.custom.bottle_preset.value | default: item_2.metafields.custom.bottle_preset | escape }}" role="img" aria-label="{{ item_2.title | escape }}"></span>
+                    {% else %}
+                      <span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg></span>
+                    {% endif %}
+                    {% if cap_2 != blank %}
+                      <span>{{ cap_2 | escape }}</span>
+                    {% endif %}
+                  </span>
+                {% endif %}
+
+                {% if show_2 and show_3 %}
+                  <span class="plus" aria-hidden="true">+</span>
+                {% endif %}
+
+                {% if show_3 %}
+                  <span class="it">
+                    {% if item_3.featured_media != blank %}
+                      {{ item_3.featured_media | image_url: width: 240 | image_tag: loading: 'lazy', class: 'pimg', widths: '120,180,240', sizes: '72px', alt: item_3.title }}
+                    {% elsif item_3.metafields.custom.bottle_preset != blank %}
+                      <span class="pimg {{ item_3.metafields.custom.bottle_preset.value | default: item_3.metafields.custom.bottle_preset | escape }}" role="img" aria-label="{{ item_3.title | escape }}"></span>
+                    {% else %}
+                      <span class="tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg></span>
+                    {% endif %}
+                    {% if cap_3 != blank %}
+                      <span>{{ cap_3 | escape }}</span>
+                    {% endif %}
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+            <div class="body">
+              {% if combo_title != blank %}
+                <h3>{{ combo_title | escape }}</h3>
+              {% else %}
+                <h3>Link a combo product</h3>
+              {% endif %}
+              {% if count_label != blank %}
+                <div class="cnt">{{ count_label | escape }}</div>
+              {% endif %}
+              {% if combo_desc != blank %}
+                <p class="inc">{{ combo_desc | escape }}</p>
+              {% endif %}
+              <div class="prow">
+                {% if combo_product != blank %}
+                  <strong>{{ price_cents | money }}</strong>
+                  {% if compare_cents != blank and compare_cents > price_cents %}
+                    <s>{{ compare_cents | money }}</s>
+                  {% endif %}
+                  {% if save_cents > 0 %}
+                    <em>Save {{ save_cents | money }}</em>
+                  {% endif %}
+                {% else %}
+                  <strong>—</strong>
+                {% endif %}
+              </div>
+              <div class="fine">Inclusive of all taxes · COD available</div>
+              {% if combo_product != blank and combo_product.available %}
+                <button
+                  type="button"
+                  class="{{ btn_class }}"
+                  data-pl-atc
+                  data-variant-id="{{ combo_product.selected_or_first_available_variant.id }}"
+                  data-label="{{ cta_text | escape }}"
+                >
+                  {{ cta_text | escape }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"></path></svg>
+                </button>
+              {% else %}
+                <a class="{{ btn_class }}" href="{{ cta_href }}">
+                  {{ cta_text | escape }}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"></path></svg>
+                </a>
+              {% endif %}
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    {% if section.settings.swipe_cue != blank %}
+      <div class="swipecue" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"></path></svg>
+        {{ section.settings.swipe_cue | escape }}
+      </div>
+    {% endif %}
+    {% if section.settings.rail_note != blank %}
+      <p class="railnote">{{ section.settings.rail_note | escape }}</p>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane combos",
+  "tag": "div",
+  "class": "section-purelane-combos",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Pre-built to save you money"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Best selling combos"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lede",
+      "default": "Swipe through the boxes people order most. Each one is already priced below buying the same products on their own."
+    },
+    {
+      "type": "text",
+      "id": "swipe_cue",
+      "label": "Swipe cue",
+      "default": "Swipe for more combos"
+    },
+    {
+      "type": "textarea",
+      "id": "rail_note",
+      "label": "Rail note",
+      "default": "Tapping Shop bundle adds the combo product to cart. You can still browse before you pay."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "combo",
+      "name": "Combo",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Combo product",
+          "info": "Required for live price, compare-at, save amount, and ATC. Create a Shopify product for each combo SKU."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title override",
+          "info": "Blank = combo product title."
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description override",
+          "info": "Blank = product description, or auto “Includes: …” from item products."
+        },
+        {
+          "type": "text",
+          "id": "product_count_label",
+          "label": "Count label override",
+          "info": "Blank = counted from linked item products."
+        },
+        {
+          "type": "text",
+          "id": "flag",
+          "label": "Flag",
+          "info": "Optional marketing flag (e.g. Most popular). Or set metafield custom.flag on the combo product."
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "label": "Highlight (hero combo)",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "CTA label",
+          "default": "Shop bundle"
+        },
+        {
+          "type": "url",
+          "id": "cta_link",
+          "label": "CTA link override",
+          "info": "Blank = ATC when available, else product URL."
+        },
+        {
+          "type": "header",
+          "content": "Included products (images + captions)"
+        },
+        {
+          "type": "product",
+          "id": "item_1_product",
+          "label": "Item 1",
+          "info": "Caption from descriptors.subtitle or custom.short_benefit, else title."
+        },
+        {
+          "type": "product",
+          "id": "item_2_product",
+          "label": "Item 2"
+        },
+        {
+          "type": "product",
+          "id": "item_3_product",
+          "label": "Item 3"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane combos",
+      "blocks": [
+        { "type": "combo", "settings": { "flag": "Most popular", "highlight": false } },
+        { "type": "combo", "settings": { "highlight": false } },
+        { "type": "combo", "settings": { "flag": "Best value", "highlight": true } },
+        { "type": "combo", "settings": { "highlight": false } },
+        { "type": "combo", "settings": { "highlight": false } }
+      ]
+    }
+  ]
+}
+{% endschema %}

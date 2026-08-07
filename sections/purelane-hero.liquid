@@ -1,0 +1,510 @@
+{%- liquid
+  assign badge_blocks = section.blocks | where: 'type', 'badge'
+  assign slide_blocks = section.blocks | where: 'type', 'slide'
+-%}
+
+<section
+  class="hero"
+  data-scene="1"
+  data-pl-hero
+  data-pl-section
+  {{ section.shopify_attributes }}
+>
+  <div class="hero-grid">
+
+    {%- if badge_blocks.size > 0 -%}
+      <div class="badges glass-2" aria-label="Product promises">
+        {%- for block in badge_blocks -%}
+          <div class="badge" {{ block.shopify_attributes }}>
+            <span class="bi">
+              {%- case block.settings.icon -%}
+                {%- when 'shield' -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+                {%- when 'slash' -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M6.4 17.6 17.6 6.4"/></svg>
+                {%- else -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+              {%- endcase -%}
+            </span>
+            <span>
+              {%- assign badge_parts = block.settings.text | split: '<br>' -%}
+              {%- for part in badge_parts -%}
+                {{- part | strip | escape -}}{%- unless forloop.last -%}<br>{%- endunless -%}
+              {%- endfor -%}
+            </span>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="hero-copy">
+      <h1 class="d1 rv in">
+        {{- section.settings.heading_line1 | escape -}}<br>
+        {{- section.settings.heading_line2 | escape -}}<br>
+        <span class="lime">{{ section.settings.accent_word | escape }}</span>
+      </h1>
+
+      <div class="rv rv-d1 in">
+        {% render 'purelane-rule' %}
+      </div>
+
+      {%- if section.settings.lede != blank -%}
+        <p class="lede rv rv-d2 in">{{ section.settings.lede | escape | newline_to_br }}</p>
+      {%- endif -%}
+
+      <div class="hero-cta rv rv-d3 in">
+        {%- if section.settings.primary_cta_label != blank -%}
+          <a class="btn btn-primary" href="{% if section.settings.primary_cta_link != blank %}{{ section.settings.primary_cta_link }}{% else %}#shop{% endif %}">
+            {{ section.settings.primary_cta_label | escape }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.secondary_cta_label != blank -%}
+          <a class="btn btn-ghost" href="{% if section.settings.secondary_cta_link != blank %}{{ section.settings.secondary_cta_link }}{% else %}#how{% endif %}">
+            {{ section.settings.secondary_cta_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- if badge_blocks.size > 0 -%}
+        <div class="badgestrip rv rv-d4 in">
+          {%- for block in badge_blocks -%}
+            <div class="glass-2">
+              {%- case block.settings.icon -%}
+                {%- when 'shield' -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+                {%- when 'slash' -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M6.4 17.6 17.6 6.4"/></svg>
+                {%- else -%}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z"/><path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z"/></svg>
+              {%- endcase -%}
+              {%- assign strip_text = block.settings.text | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' ' -%}
+              {{ strip_text | strip | escape }}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if slide_blocks.size > 0 -%}
+      <div class="hero-prod" id="heroProd" data-pl-hero-prod>
+        <div class="hstage" id="hstage" data-pl-hstage>
+          {%- for block in slide_blocks -%}
+            {%- liquid
+              assign slide_n = forloop.index
+              assign hs_class = 'hs' | append: slide_n
+              assign bottle_count = 0
+              if block.settings.image_1 != blank or block.settings.product_1 != blank or block.settings.bottle_preset_1 != blank and block.settings.bottle_preset_1 != 'none'
+                assign bottle_count = bottle_count | plus: 1
+              endif
+              if block.settings.image_2 != blank or block.settings.product_2 != blank or block.settings.bottle_preset_2 != blank and block.settings.bottle_preset_2 != 'none'
+                assign bottle_count = bottle_count | plus: 1
+              endif
+              if block.settings.image_3 != blank or block.settings.product_3 != blank or block.settings.bottle_preset_3 != blank and block.settings.bottle_preset_3 != 'none'
+                assign bottle_count = bottle_count | plus: 1
+              endif
+              if bottle_count < 1
+                assign bottle_count = 1
+              endif
+              if bottle_count > 3
+                assign bottle_count = 3
+              endif
+              assign hs_class = 'hs' | append: bottle_count
+            -%}
+            <div
+              class="hslide {{ hs_class }}{% if forloop.first %} on{% endif %}"
+              data-n="{{ slide_n }}"
+              {{ block.shopify_attributes }}
+            >
+              {%- for i in (1..3) -%}
+                {%- liquid
+                  assign img_key = 'image_' | append: i
+                  assign preset_key = 'bottle_preset_' | append: i
+                  assign img = block.settings[img_key]
+                  assign preset = block.settings[preset_key]
+                  assign prod_key = 'product_' | append: i
+                  assign bottle_product = block.settings[prod_key]
+                  assign letter = 'a'
+                  if i == 2
+                    assign letter = 'b'
+                  elsif i == 3
+                    assign letter = 'c'
+                  endif
+                  assign delay = 'd' | append: i
+                  assign show = false
+                  if img != blank
+                    assign show = true
+                  elsif bottle_product != blank
+                    assign show = true
+                  elsif preset != blank and preset != 'none'
+                    assign show = true
+                  endif
+                -%}
+                {%- if show -%}
+                  {%- if img != blank -%}
+                    <span class="hp {{ letter }} {{ delay }}" role="img" aria-label="{{ block.settings.label | escape }}">
+                      {{
+                        img
+                        | image_url: width: 800
+                        | image_tag:
+                          loading: 'lazy',
+                          widths: '200,400,600,800',
+                          sizes: '(min-width: 900px) 280px, 40vw',
+                          alt: block.settings.label
+                      }}
+                    </span>
+                  {%- elsif bottle_product != blank and bottle_product.featured_media != blank -%}
+                    <span class="hp {{ letter }} {{ delay }}" role="img" aria-label="{{ bottle_product.title | escape }}">
+                      {{
+                        bottle_product.featured_media
+                        | image_url: width: 800
+                        | image_tag:
+                          loading: 'lazy',
+                          widths: '200,400,600,800',
+                          sizes: '(min-width: 900px) 280px, 40vw',
+                          alt: bottle_product.title
+                      }}
+                    </span>
+                  {%- elsif bottle_product != blank and bottle_product.metafields.custom.bottle_preset != blank -%}
+                    <span class="hp {{ bottle_product.metafields.custom.bottle_preset.value | default: bottle_product.metafields.custom.bottle_preset | escape }} {{ letter }} {{ delay }}" role="img" aria-label="{{ bottle_product.title | escape }}"></span>
+                  {%- else -%}
+                    <span class="hp {{ preset | escape }} {{ letter }} {{ delay }}" role="img" aria-label="{{ block.settings.label | escape }}"></span>
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+
+              <div class="glass-2 ptag">
+                {%- liquid
+                  assign slide_product = block.settings.product
+                  assign slide_label = block.settings.label
+                  if slide_label == blank and slide_product != blank
+                    assign slide_label = slide_product.title
+                  endif
+                  assign slide_price = blank
+                  assign slide_compare = blank
+                  assign slide_pct = blank
+                  assign slide_save = blank
+                  if slide_product != blank
+                    assign slide_price = slide_product.price_min
+                    assign slide_compare = slide_product.compare_at_price_min
+                    if slide_compare == blank or slide_compare == 0
+                      assign slide_compare = slide_product.compare_at_price
+                    endif
+                    if slide_compare != blank and slide_compare > slide_price and slide_price > 0
+                      assign slide_save = slide_compare | minus: slide_price
+                      assign slide_pct = slide_save | times: 100.0 | divided_by: slide_compare | round
+                    endif
+                  endif
+                -%}
+                {%- if slide_label != blank -%}
+                  <span class="lbl">{{ slide_label | escape }}</span>
+                {%- endif -%}
+                <span class="val">
+                  {%- if slide_product != blank -%}
+                    <strong>{{ slide_price | money }}</strong>
+                    {%- if slide_compare != blank and slide_compare > slide_price -%}
+                      <s>{{ slide_compare | money }}</s>
+                    {%- endif -%}
+                  {%- endif -%}
+                </span>
+                {%- if slide_save != blank and slide_save > 0 -%}
+                  {%- if block.settings.cut_as_save -%}
+                    <span class="cut">Save {{ slide_save | money }}</span>
+                  {%- elsif slide_pct != blank and slide_pct > 0 -%}
+                    <span class="cut">{{ slide_pct }}% off</span>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+        <div class="hdots" id="hdots" data-pl-hdots>
+          {%- for block in slide_blocks -%}
+            <button
+              type="button"
+              class="{% if forloop.first %}on{% endif %}"
+              aria-label="Show slide {{ forloop.index }}"
+            ></button>
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Purelane hero",
+  "tag": "div",
+  "class": "section-purelane-hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_line1",
+      "label": "Heading line 1",
+      "default": "Clean"
+    },
+    {
+      "type": "text",
+      "id": "heading_line2",
+      "label": "Heading line 2",
+      "default": "That"
+    },
+    {
+      "type": "text",
+      "id": "accent_word",
+      "label": "Accent word",
+      "default": "Lasts"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Lede",
+      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_label",
+      "label": "Primary CTA label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "primary_cta_link",
+      "label": "Primary CTA link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_label",
+      "label": "Secondary CTA label",
+      "default": "How it works"
+    },
+    {
+      "type": "url",
+      "id": "secondary_cta_link",
+      "label": "Secondary CTA link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "info": "Use <br> for line breaks on desktop badges.",
+          "default": "Plant<br>powered"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "slash", "label": "Slash" }
+          ],
+          "default": "leaf"
+        }
+      ]
+    },
+    {
+      "type": "slide",
+      "name": "Product slide",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Offer product",
+          "info": "Price, compare-at, and discount badge come from this product (create SKUs for single / any-2 / any-3 offers)."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label override",
+          "default": "Single bottle",
+          "info": "Blank = product title."
+        },
+        {
+          "type": "checkbox",
+          "id": "cut_as_save",
+          "label": "Show save amount instead of % off",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Bottle 1"
+        },
+        {
+          "type": "product",
+          "id": "product_1",
+          "label": "Bottle product 1",
+          "info": "Uses product image (or custom.bottle_preset). Decorative preset below is last resort only."
+        },
+        {
+          "type": "select",
+          "id": "bottle_preset_1",
+          "label": "Decorative preset 1",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "p-kbtl", "label": "Kitchen bottle (p-kbtl)" },
+            { "value": "p-tbtl", "label": "Tap bottle (p-tbtl)" },
+            { "value": "p-mbtl", "label": "Metal bottle (p-mbtl)" },
+            { "value": "p-kitchen", "label": "Kitchen pack" },
+            { "value": "p-tap", "label": "Tap pack" },
+            { "value": "p-dish", "label": "Dishwash" },
+            { "value": "p-floor", "label": "Floor" },
+            { "value": "p-toilet", "label": "Toilet" },
+            { "value": "p-laundry", "label": "Laundry" },
+            { "value": "p-handwash", "label": "Handwash" },
+            { "value": "p-metal", "label": "Metal pack" },
+            { "value": "p-wm", "label": "Washing machine" },
+            { "value": "p-eraser", "label": "Magic eraser" },
+            { "value": "p-combo2", "label": "Combo 2" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "Image 1 (overrides product)"
+        },
+        {
+          "type": "header",
+          "content": "Bottle 2"
+        },
+        {
+          "type": "product",
+          "id": "product_2",
+          "label": "Bottle product 2"
+        },
+        {
+          "type": "select",
+          "id": "bottle_preset_2",
+          "label": "Decorative preset 2",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "p-kbtl", "label": "Kitchen bottle (p-kbtl)" },
+            { "value": "p-tbtl", "label": "Tap bottle (p-tbtl)" },
+            { "value": "p-mbtl", "label": "Metal bottle (p-mbtl)" },
+            { "value": "p-kitchen", "label": "Kitchen pack" },
+            { "value": "p-tap", "label": "Tap pack" },
+            { "value": "p-dish", "label": "Dishwash" },
+            { "value": "p-floor", "label": "Floor" },
+            { "value": "p-toilet", "label": "Toilet" },
+            { "value": "p-laundry", "label": "Laundry" },
+            { "value": "p-handwash", "label": "Handwash" },
+            { "value": "p-metal", "label": "Metal pack" },
+            { "value": "p-wm", "label": "Washing machine" },
+            { "value": "p-eraser", "label": "Magic eraser" },
+            { "value": "p-combo2", "label": "Combo 2" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "Image 2 (overrides product)"
+        },
+        {
+          "type": "header",
+          "content": "Bottle 3"
+        },
+        {
+          "type": "product",
+          "id": "product_3",
+          "label": "Bottle product 3"
+        },
+        {
+          "type": "select",
+          "id": "bottle_preset_3",
+          "label": "Decorative preset 3",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "p-kbtl", "label": "Kitchen bottle (p-kbtl)" },
+            { "value": "p-tbtl", "label": "Tap bottle (p-tbtl)" },
+            { "value": "p-mbtl", "label": "Metal bottle (p-mbtl)" },
+            { "value": "p-kitchen", "label": "Kitchen pack" },
+            { "value": "p-tap", "label": "Tap pack" },
+            { "value": "p-dish", "label": "Dishwash" },
+            { "value": "p-floor", "label": "Floor" },
+            { "value": "p-toilet", "label": "Toilet" },
+            { "value": "p-laundry", "label": "Laundry" },
+            { "value": "p-handwash", "label": "Handwash" },
+            { "value": "p-metal", "label": "Metal pack" },
+            { "value": "p-wm", "label": "Washing machine" },
+            { "value": "p-eraser", "label": "Magic eraser" },
+            { "value": "p-combo2", "label": "Combo 2" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "Image 3 (overrides product)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane hero",
+      "blocks": [
+        {
+          "type": "badge",
+          "settings": {
+            "text": "Plant<br>powered",
+            "icon": "leaf"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "text": "Safe for<br>kids & pets",
+            "icon": "shield"
+          }
+        },
+        {
+          "type": "badge",
+          "settings": {
+            "text": "Zero harsh<br>chemicals",
+            "icon": "slash"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "label": "Single bottle",
+            "cut_as_save": false,
+            "bottle_preset_1": "p-kbtl"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "label": "Any 2 products",
+            "cut_as_save": true,
+            "bottle_preset_1": "p-tbtl",
+            "bottle_preset_2": "p-kbtl"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "label": "Any 3 products",
+            "cut_as_save": true,
+            "bottle_preset_1": "p-tbtl",
+            "bottle_preset_2": "p-mbtl",
+            "bottle_preset_3": "p-kbtl"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

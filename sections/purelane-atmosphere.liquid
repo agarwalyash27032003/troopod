@@ -1,0 +1,74 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+{{ 'purelane.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'purelane.js' | asset_url }}" defer="defer"></script>
+
+{% comment %}
+  Critical mint paint — wins over Dawn color schemes even if CSS caches lag.
+{% endcomment %}
+<style id="pl-mint-critical">
+  html body.pl-root,
+  html body:has(.pl-root) {
+    background: #eafaec !important;
+  }
+  html body #pl-scenes.scenes {
+    background: #eafaec !important;
+  }
+  html body #pl-scenes .scene.s1.on,
+  html body #pl-scenes .s1 {
+    background: linear-gradient(178deg, #fbfffb 0%, #eafaec 24%, #d6f1dc 54%, #bfe8ca 100%) !important;
+    opacity: 1 !important;
+  }
+  html body .shopify-section.section-purelane-hero,
+  html body .section-purelane-hero,
+  html body .hero {
+    background: linear-gradient(178deg, #fbfffb 0%, #eafaec 42%, #d6f1dc 100%) !important;
+    background-color: #eafaec !important;
+  }
+  html body .shopify-section.section-purelane-atmosphere,
+  html body .shopify-section.section-purelane-hero,
+  html body .shopify-section.section-purelane-reviews,
+  html body .shopify-section.section-purelane-combos,
+  html body .shopify-section.section-purelane-bundles,
+  html body .shopify-section.section-purelane-shop {
+    background: transparent !important;
+    background-color: transparent !important;
+    --gradient-background: none !important;
+  }
+</style>
+
+{% render 'purelane-scenes' %}
+
+<script>
+  (function () {
+    document.body.classList.add('pl-root');
+    {% if section.settings.hide_dawn_chrome %}
+    document.body.classList.add('pl-hide-dawn-chrome');
+    {% endif %}
+    var shell = document.getElementById('MainContent');
+    if (shell) shell.classList.add('pl-root');
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Purelane atmosphere",
+  "tag": "div",
+  "class": "section-purelane-atmosphere",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "hide_dawn_chrome",
+      "label": "Hide Dawn header & footer",
+      "default": true,
+      "info": "Hides Dawn header/footer for a full-bleed Purelane homepage."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Purelane atmosphere"
+    }
+  ]
+}
+{% endschema %}
